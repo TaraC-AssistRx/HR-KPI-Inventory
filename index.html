@@ -315,7 +315,7 @@ const HK={kpis:[
 const DEM={"asOf":"12/1/2026","total":2399,"gender":[["Female",1798],["Male",588],["Non-binary / Unknown",13]],"ethnicity":[["Black / African American",876],["White",629],["Hispanic / Latino",537],["Two or More Races",192],["Asian",144],["American Indian / Alaska Native",7],["Native Hawaiian / Pacific Islander / Unknown",14]],"age":[["<30",479],["30–39",905],["40–49",564],["50+",451]],"avgAge":39.1,"generations":[["Gen Z",396],["Millennials",1306],["Gen X",604],["Baby Boomers",93]],"leadership":{"women":60,"total":122},"poc":1756};
 
 // HR Analytics builds, March 2026 – present
-const HAB={asOf:'Nov 2026',items:[
+const HAB={asOf:'Dec 2026',items:[
  ['HR Hive App','Tool','HR and non-HR','Active','Centralized location for all analytic dashboards and tools for HR and non-HR customers'],
  ['Workforce Insights Dashboard','Dashboard','HR','Active','Headcount, turnover, and open requisition data and insights'],
  ['Automated Weekly HR Summary Deck','Automated report','HR','Active','Automated production of weekly turnover and hiring metrics'],
@@ -329,11 +329,12 @@ const HAB={asOf:'Nov 2026',items:[
  ['Leave Management Dashboard','Dashboard','HR','Active','Measure and report on leave administration activities'],
  ['Funnel Dashboard','Dashboard','HR','Active','Recruiting funnel data and metrics'],
  ['HR KPI Dashboard','Dashboard','CHRO','Active','Single dashboard for all HR COE KPIs'],
+ ['HRIS Audit Dashboard','Dashboard','HR','Active','Audit HR data integrity'],
+ ['Weekly Terminations Dashboard','Dashboard','Recruiting leadership','Active','Monitor weekly terminations for planning hiring needs'],
  ['Org Design Tool','Tool','CHRO','Active','Comprehensive org design scenario planning tool'],
- ['Mobility Dashboard','Dashboard','','In development','Build in progress'],
- ['HRIS Audit Dashboard','Dashboard','','In development','Build in progress'],
- ['Weekly Terminations Dashboard','Dashboard','','In development','Build in progress'],
- ['Leader Dashboard','Dashboard','','In development','Build in progress']]};
+ ['Headcount Dashboard','Dashboard','Finance','Active','Self-service, efficient access to headcount'],
+ ['Leader Dashboard','Dashboard','','In development','Build in progress'],
+ ['Mobility Dashboard','Dashboard','','In development','Build in progress']]};
 
 // Compensation — from the Org Diagnostic tool (EmployeeDetails, data date 9/29/2026; employees only). Compa ratio = base ÷ band midpoint; target range 0.90–1.10 (tool benchmark)
 const COMP={"asOf":"12/1/2026","employees":2399,"withCR":2397,"avgCR":0.933,"medianCR":0.92,"avgBase":72446,"medianBase":52146,"within":1364,"below":945,"above":88,"noMid":2,"buckets":[["<0.80",55],["0.80–0.84",204],["0.85–0.89",686],["0.90–0.94",519],["0.95–0.99",420],["1.00–1.04",284],["1.05–1.09",114],["1.10+",115]],"levels":[["Support",1584,1584,0.916,50223,762,31],["Professional",432,431,0.969,105739,91,35],["Manager / Supervisor",253,252,0.953,90304,72,9],["Director",86,86,0.971,162351,18,5],["VP and above",44,44,1.029,null,2,8]]};
@@ -810,8 +811,8 @@ function ergPage(){
 function hrAnalyticsPage(){
   return `
   <h2>HR Analytics Builds</h2><p class="note">Dashboards, tools and automated reports built March 2026 – present · as of ${HAB.asOf}</p>
-  <div class="flag"><b>Proposed KPI:</b> dashboard availability = builds that are active ÷ total builds (${HAB.items.filter(i=>i[3]==='Active').length} of ${HAB.items.length}, ${fmt.pct(HAB.items.filter(i=>i[3]==='Active').length/HAB.items.length)}). All items count equally; the in-development builds are Mobility, HRIS Audit, Weekly Terminations and Leader dashboards.</div>
-  ${cards([{label:'Active Builds',value:fmt.n(HAB.items.filter(i=>i[3]==='Active').length),type:'trk',sub:`${HAB.items.filter(i=>i[1]==='Dashboard'&&i[3]==='Active').length} dashboards · ${HAB.items.filter(i=>i[1]==='Tool'&&i[3]==='Active').length} tools · ${HAB.items.filter(i=>i[1]==='Automated report'&&i[3]==='Active').length} automated reports`},{label:'In Development',value:fmt.n(HAB.items.filter(i=>i[3]!=='Active').length),type:'trk',sub:'Mobility, HRIS Audit, Weekly Terminations, Leader'},{label:'Total Builds',value:fmt.n(HAB.items.length),type:'trk',sub:'Mar 2026 – present'}])}
+  <div class="flag"><b>Proposed KPI:</b> dashboard availability = builds that are active ÷ total builds (${HAB.items.filter(i=>i[3]==='Active').length} of ${HAB.items.length}, ${fmt.pct(HAB.items.filter(i=>i[3]==='Active').length/HAB.items.length)}). All items count equally; the in-development builds are ${HAB.items.filter(i=>i[3]!=='Active').map(i=>i[0]).join(' and ')}.</div>
+  ${cards([{label:'Active Builds',value:fmt.n(HAB.items.filter(i=>i[3]==='Active').length),type:'trk',sub:`${HAB.items.filter(i=>i[1]==='Dashboard'&&i[3]==='Active').length} dashboards · ${HAB.items.filter(i=>i[1]==='Tool'&&i[3]==='Active').length} tools · ${HAB.items.filter(i=>i[1]==='Automated report'&&i[3]==='Active').length} automated reports`},{label:'In Development',value:fmt.n(HAB.items.filter(i=>i[3]!=='Active').length),type:'trk',sub:HAB.items.filter(i=>i[3]!=='Active').map(i=>i[0].replace(' Dashboard','')).join(', ')},{label:'Total Builds',value:fmt.n(HAB.items.length),type:'trk',sub:'Mar 2026 – present'}])}
   <div class="card" style="margin-top:12px"><table><tr><th style="text-align:left">Build</th><th style="text-align:left">Type</th><th style="text-align:left">Audience</th><th style="text-align:left">Status</th><th style="text-align:left">Description</th></tr>${HAB.items.map(i=>`<tr><td style="text-align:left"><b>${i[0]}</b></td><td style="text-align:left">${i[1]}</td><td style="text-align:left">${i[2]||'—'}</td><td style="text-align:left"><span class="dot" style="background:${i[3]==='Active'?'var(--g)':'var(--y)'}"></span>${i[3]}</td><td style="text-align:left;color:var(--mut);font-size:12px">${i[4]}</td></tr>`).join('')}</table></div>`;
 }
 function wfaPage(){
